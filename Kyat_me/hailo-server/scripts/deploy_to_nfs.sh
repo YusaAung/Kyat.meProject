@@ -2,6 +2,9 @@
 # Copy the Japanese OCR recognition canary HEF onto pironman NFS.
 # Never overwrite production Zoo recognition
 #   paddle_ocr_v5_mobile_recognition.hef  (alias ocr_rec).
+# This installer is pinned to the live *v2* canary sha256/size.
+# Do not point SRC at a thermal v3 HEF until gates 1–4 pass with numbers;
+# a v3 file will fail the sha256 check on purpose.
 set -euo pipefail
 
 EXPECTED_SHA256="${EXPECTED_SHA256:-83e63cd33c529966bc29fb2269b7a6ddd87ca33a1f235b94c0735400932666ad}"

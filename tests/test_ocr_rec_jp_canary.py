@@ -82,8 +82,64 @@ class CompileConstraintTests(unittest.TestCase):
     def test_dfc_5_forbidden(self):
         compile_jp_ocr_rec.assert_dfc_not_v5("3.31.0")
         compile_jp_ocr_rec.assert_dfc_not_v5("4.23.0")
+        compile_jp_ocr_rec.assert_dfc_pinned_3_33_1("3.33.1")
         with self.assertRaises(compile_jp_ocr_rec.CompileConstraintError):
             compile_jp_ocr_rec.assert_dfc_not_v5("5.1.1")
+        with self.assertRaises(compile_jp_ocr_rec.CompileConstraintError):
+            compile_jp_ocr_rec.assert_dfc_pinned_3_33_1("3.31.0")
+        with self.assertRaises(compile_jp_ocr_rec.CompileConstraintError):
+            compile_jp_ocr_rec.assert_dfc_pinned_3_33_1("5.0.0")
+
+    def test_pickle_calib_forbidden(self):
+        with self.assertRaises(compile_jp_ocr_rec.CompileConstraintError):
+            compile_jp_ocr_rec.assert_calib_source_not_pickle("calib.pkl")
+        src = Path(COMPILE_SCRIPT).read_text(encoding="utf-8")
+        self.assertNotIn("import pickle", src)
+
+    def test_v3_refuses_live_canary_out(self):
+        with self.assertRaises(compile_jp_ocr_rec.CompileConstraintError):
+            compile_jp_ocr_rec.assert_v3_out_not_live_canary(
+                "paddle_ocr_v5_mobile_recognition_jp.hef", "v3"
+            )
+        with self.assertRaises(compile_jp_ocr_rec.CompileConstraintError):
+            compile_jp_ocr_rec.assert_v3_out_not_live_canary("ocr_rec.hef", "v3")
+        compile_jp_ocr_rec.assert_v3_out_not_live_canary(
+            "paddle_ocr_v5_mobile_recognition_jp_v3.hef", "v3"
+        )
+
+    def test_v3_check_only_pins_dfc_3_33_1(self):
+        bad = subprocess.run(
+            [
+                sys.executable,
+                str(COMPILE_SCRIPT),
+                "--check-only",
+                "--variant",
+                "v3",
+                "--dfc-version",
+                "3.31.0",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(bad.returncode, 0)
+        good = subprocess.run(
+            [
+                sys.executable,
+                str(COMPILE_SCRIPT),
+                "--check-only",
+                "--variant",
+                "v3",
+                "--dfc-version",
+                "3.33.1",
+                "--out",
+                "paddle_ocr_v5_mobile_recognition_jp_v3.hef",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(good.returncode, 0, good.stderr)
 
     def test_calib_rejects_nchw(self):
         class Fake:
