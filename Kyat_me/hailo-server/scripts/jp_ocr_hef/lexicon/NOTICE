@@ -1,0 +1,3 @@
+Apache-2.0. ``ppocrv5_dict.txt`` is copied from PaddlePaddle/PaddleOCR
+``ppocr/utils/dict/ppocrv5_dict.txt`` (18383 lines, first character U+3000).
+Do not strip U+3000 when loading.

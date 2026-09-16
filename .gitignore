@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+/data/
+Kyat_me/hailo-server/scripts/jp_ocr_hef/data/
+*.onnx
+*.pdparams
+*.pdopt
+*.pdmodel
+*.tmp
+# HEF binaries are not stored in this overlay (NFS / aung only)
+*.hef
